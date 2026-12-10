@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="پخش‌کننده‌ی آفلاین مدیتیشن فارسی">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; font-src 'self'">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>مدیتیشن</title>
+</head>
+<body>
+  <main id="homeView" class="view">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">پخش آفلاین</p>
+        <h1>مدیتیشن</h1>
+      </div>
+      <button id="settingsOpen" class="icon-button" aria-label="تنظیمات">⚙</button>
+    </header>
+    <section class="panel">
+      <p class="muted">سشن پیش‌فرض</p>
+      <h2 id="defaultName">همه</h2>
+      <p id="defaultEstimate" class="muted">برای شروع، صدا را وارد کن</p>
+      <label class="field-label" for="quickMode">روش سکوت</label>
+      <select id="quickMode" class="large-input">
+        <option value="auto">زمان‌دار</option>
+        <option value="manual">سکوت‌های بلند با لمس رد شوند</option>
+      </select>
+      <button id="startDefault" class="primary-button">شروع</button>
+      <button id="controlsGuideOpen" class="text-button">راهنمای کنترل‌ها</button>
+      <button id="resumeButton" class="secondary-button" hidden>ادامه از همان‌جا</button>
+    </section>
+    <section class="panel">
+      <div class="section-title"><h2>سشن‌ها</h2><button id="newSession" class="text-button">سشن تازه</button></div>
+      <div id="sessionList" class="session-list"></div>
+    </section>
+    <section class="panel import-panel">
+      <h2>صدای مدیتیشن</h2>
+      <p id="packStatus" class="muted">فایل صوتی فقط روی این دستگاه ذخیره می‌شود.</p>
+      <button id="importOpen" class="secondary-button">ورود فایل ZIP</button>
+      <input id="zipInput" type="file" accept=".zip,application/zip" hidden>
+      <progress id="importProgress" max="100" value="0" hidden></progress>
+      <button id="reimport" class="text-button" hidden>ورود دوباره‌ی پک</button>
+    </section>
+    <footer><span id="storageStatus"></span><span>نسخه <span id="buildId"></span></span></footer>
+  </main>
+
+  <main id="editorView" class="view" hidden>
+    <header class="topbar"><button class="icon-button" data-home aria-label="بازگشت">‹</button><div><p class="eyebrow">سشن</p><h1>ویرایش</h1></div><span></span></header>
+    <section class="panel">
+      <label class="field-label" for="sessionName">نام سشن</label><input id="sessionName" class="large-input">
+      <label class="field-label" for="sessionMode">حالت سکوت</label>
+      <select id="sessionMode" class="large-input"><option value="auto">همه‌ی سکوت‌ها زمان‌دار</option><option value="manual">سکوت‌های بلند منتظر لمس</option><option value="custom">تنظیم جداگانه</option></select>
+      <label class="field-label" for="multiplier">ضریب زمان سکوت</label>
+      <input id="multiplier" class="large-input" type="number" min="0.5" max="3" step="0.1" value="1">
+      <label class="field-label" for="afterEnd">رفتار پس از پایان</label>
+      <select id="afterEnd" class="large-input"><option value="finish">پایان جلسه</option><option value="free">ادامه‌ی موسیقی</option></select>
+      <label class="field-label" for="endGraceSeconds">ادامه‌ی موسیقی پیش از زنگ (ثانیه، ۰ تا ۳۰۰)</label>
+      <input id="endGraceSeconds" class="large-input" type="number" min="0" max="300" step="1" value="6">
+      <label class="field-label" for="freeMinutes">مدت موسیقی پس از پایان (دقیقه، ۰ = بدون محدودیت)</label>
+      <input id="freeMinutes" class="large-input" type="number" min="0" max="60" step="1" value="5">
+      <div class="section-title"><h2>انتخاب مرحله‌ها</h2><span id="sessionEstimate" class="muted"></span></div>
+      <div id="stepChoices" class="step-choices"></div>
+      <div id="repeatChoices"></div>
+      <div id="silenceChoices"></div>
+      <button id="sessionSave" class="primary-button">ذخیره‌ی سشن</button>
+      <button id="sessionCopy" class="secondary-button">کپی سشن</button>
+      <button id="sessionDelete" class="danger-button">حذف سشن</button>
+    </section>
+  </main>
+
+  <main id="settingsView" class="view" hidden>
+    <header class="topbar"><button class="icon-button" data-home aria-label="بازگشت">‹</button><div><p class="eyebrow">ترجیحات</p><h1>تنظیمات</h1></div><span></span></header>
+    <section class="panel settings-list">
+      <p class="muted">BUILD_ID: <span id="settingsBuildId"></span></p>
+      <label>رفتن به بعدی هنگام گفتار <input id="ignoreSpeech" type="checkbox"></label>
+      <label>لمس دو انگشتی برای قبلی <input id="doubleBack" type="checkbox"></label>
+      <label>لرزش کوتاه <input id="vibration" type="checkbox"></label>
+      <label>روشن‌ماندن صفحه <input id="wakeLock" type="checkbox"></label>
+      <label>نمایش پیشرفت <input id="showProgress" type="checkbox"></label>
+      <label>زنگ نرم بین مرحله‌ها <input id="softBell" type="checkbox"></label>
+      <label>بازگشت خودکار به صفحه‌ی اصلی پس از پایان <input id="autoHomeAfterEnd" type="checkbox"></label>
+      <label>شمارش معکوس (ثانیه)<input id="countdown" type="number" min="0" max="30" step="1"></label>
+      <label>پایان خودکار (دقیقه، صفر=خاموش)<input id="autoEnd" type="number" min="0" max="240"></label>
+      <label>نگه‌داشتن دکمه‌ی پایان (میلی‌ثانیه)<input id="holdDuration" type="number" min="1000" max="5000" step="100"></label>
+      <label>تأخیر فرمان بعدی (میلی‌ثانیه)<input id="debounce" type="number" min="100" max="2000" step="50"></label>
+      <label>اندازه‌ی نوشته<input id="textSize" type="number" min="18" max="32"></label>
+      <section class="diagnostics"><h2>گزارش رویدادها</h2><p class="muted">تا ۳۰۰ رخداد اخیر روی همین دستگاه ذخیره می‌شود.</p>
+        <div class="button-row"><button id="copyEvents" class="secondary-button">کپی گزارش</button><button id="clearEvents" class="danger-button">پاک‌کردن گزارش</button></div>
+        <textarea id="eventLogText" readonly rows="8" aria-label="گزارش رویدادها"></textarea></section>
+      <label>بلندی گفتار <input id="voiceGain" type="range" min="0" max="1" step="0.01"></label>
+      <label>بلندی موسیقی <input id="musicGain" type="range" min="0" max="1" step="0.01"></label>
+      <label>یک‌بار فشردن هدفون
+        <select id="headphoneSingle"><option value="next">رفتن به بعدی</option><option value="pause">مکث/ادامه</option></select>
+      </label>
+      <div class="button-row"><button id="saveSettings" class="primary-button">ذخیره</button><button id="backupExport" class="secondary-button">پشتیبان‌گیری</button><button id="backupImport" class="secondary-button">بازیابی</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+      <p id="persistResult" class="muted"></p>
+    </section>
+  </main>
+
+  <main id="playerView" class="view player-view" hidden>
+    <div id="endZone" class="end-zone">
+      <button id="endHold" class="end-hold" aria-label="برای پایان جلسه نگه دارید">✕ پایان جلسه</button>
+      <span id="exitHint" hidden>برای خروج، نگه دارید</span>
+    </div>
+    <div id="pausedControls" class="paused-controls" hidden>
+      <h1>مکث</h1><button id="resumeNow" class="primary-button">ادامه</button>
+      <button id="endNow" class="danger-button">پایان جلسه</button>
+    </div>
+    <div id="endedPanel" class="ended-panel" hidden>
+      <h1>جلسه تمام شد</h1><button id="homeAfterEnd" class="primary-button">بازگشت به صفحه اصلی</button>
+    </div>
+    <div id="playInfo" class="play-info" aria-live="polite">
+      <h1 id="nowTitle">مدیتیشن</h1>
+      <p id="nowState"></p>
+      <div class="progress-track"><div id="playProgress"></div></div>
+    </div>
+    <div id="closingLabel" class="closing-label" hidden>جلسه به پایان رسید</div>
+    <div id="playHint" class="play-hint">لمس هر جای صفحه = بخش بعدی · لمس با دو انگشت = بخش قبل</div>
+    <audio id="musicAudio" preload="auto" playsinline></audio>
+    <audio id="voiceOne" preload="auto" playsinline></audio>
+    <audio id="voiceTwo" preload="auto" playsinline></audio>
+    <audio id="clockAudio" preload="auto" playsinline></audio>
+    <audio id="bellAudio" preload="auto" playsinline></audio>
+  </main>
+
+  <div id="exitSheet" class="exit-sheet" hidden><section class="exit-sheet-card" role="dialog" aria-modal="true" aria-labelledby="exitSheetTitle">
+    <h2 id="exitSheetTitle">جلسه تمام شود؟</h2><p>یا دکمه‌ی بالا را ۱٫۵ ثانیه نگه دارید</p>
+    <button id="exitContinue" class="primary-button">ادامه</button><button id="exitConfirm" class="danger-button">پایان جلسه</button></section></div>
+  <div id="guideDialog" class="guide-dialog" hidden><section><h2>راهنمای کنترل‌ها</h2><p>لمس هر جای صفحه = بخش بعدی · لمس با دو انگشت = بخش قبل · دکمه‌ی بالا «پایان جلسه» = خروج</p><p>در شمارش معکوس، لمس هر جا یعنی همین حالا شروع کن.</p><button id="guideDismiss" class="primary-button">فهمیدم</button></section></div>
+  <dialog id="messageDialog"><form method="dialog"><p id="dialogText"></p><button class="primary-button">باشه</button></form></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./build-id.js"></script><script type="module" src="./src/app.js"></script>
+</body>
+</html>
